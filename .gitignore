@@ -16,3 +16,5 @@
 !/.github/
 !/.github/workflows/
 !/.github/workflows/tests.yml
+!/studio.py
+!/test_studio.py

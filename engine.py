@@ -11,6 +11,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 
 from language import clean, classify, intent
+from studio import FILTERS, plan
 
 FIELDS = {
     "bank_id": ["işlem no", "transaction id", "bank id", "hareket no"],
@@ -143,7 +144,7 @@ def reconcile(bank, invoices):
 
 
 def report(bank_file, invoice_file, output, view="all"):
-    if view not in {"all", "review", "suggested"}:
+    if view not in FILTERS:
         raise ValueError("Invalid report view")
     output = Path(output)
     if output.suffix.lower() != ".xlsx":
@@ -151,7 +152,7 @@ def report(bank_file, invoice_file, output, view="all"):
     bank = read(bank_file, True)
     invoices = read(invoice_file, False)
     pending = reconcile(bank, invoices)
-    selected = [b for b in bank if view == "all" or b["status"] == view]
+    selected = [b for b in bank if view == "all" or b["status"] == view or b["reason"] == view]
     stats = {"bank_rows": len(bank), "suggested": len(invoices)-len(pending),
              "review": sum(b["status"] == "review" for b in bank),
              "invoices_without_suggestion": len(pending), "view": view,
@@ -191,11 +192,14 @@ if __name__ == "__main__":
     parser.add_argument("invoices")
     parser.add_argument("output")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--view", choices=["review", "suggested", "all"], default="all")
+    mode.add_argument("--view", choices=sorted(FILTERS), default="all")
     mode.add_argument("--ask", help="Short English or Turkish report request")
+    mode.add_argument("--studio", help="Send request text to OpenAI and Jev. May incur charges.")
     args = parser.parse_args()
     try:
         view = intent(args.ask) if args.ask is not None else args.view
+        if args.studio is not None:
+            view = plan(args.studio)
         print(json.dumps(report(args.bank, args.invoices, args.output, view)))
     except (ValueError, OSError, csv.Error) as error:
         parser.error(str(error))

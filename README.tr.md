@@ -1,6 +1,6 @@
 # Çarpan Finance Engine
 
-Banka tahsilatlarını faturalarla karşılaştırır ve her satır için gerekçeli bir Excel raporu üretir. Bilgisayarınızda çalışır. Bankaya bağlanmaz, muhasebe kaydı oluşturmaz.
+Banka tahsilatlarını faturalarla karşılaştırır ve her satır için gerekçeli bir Excel raporu üretir. Varsayılan olarak çevrimdışı çalışır. Bankaya bağlanmaz, muhasebe kaydı oluşturmaz.
 
 ## Windows’ta örneği deneyin
 
@@ -37,5 +37,19 @@ Her denemede yeni bir çıktı adı verin. Örnekler yapaydır. 7 hareketten 1 t
 | invalid_amount / unsupported_currency | Tutar geçersiz veya para birimi desteklenmiyor. |
 
 Yerel metin sınıflandırıcısı kısa Türkçe ve İngilizce isteklerden rapor görünümünü seçer. Belirsiz sütun başlıkları için öneri sunabilir. Tutar ve eşleşme kararlarını açık kurallar belirler. Tüm satırları görmek için ilk komutu veya `--view all` seçeneğini kullanın.
+
+## İsteğe bağlı Otomasyon Stüdyosu
+
+Yalnız `--studio` seçeneği dış servislere bağlanır. Ortam değişkenlerinde `OPENAI_API_KEY`, yapılandırılmış yanıtı destekleyen bir `OPENAI_MODEL` ve `TYPESAFE_API_KEY` tanımlayın. İsteğe bağlı `TYPESAFE_MODEL` değeri varsayılan olarak `jev-latest` olur. Anahtarları proje dosyalarına yazmayın.
+
+```powershell
+py -3 engine.py examples/bank.csv examples/invoices.csv denetim.xlsx --studio "Yalnızca para birimi uyuşmayanları göster"
+```
+
+OpenAI 12 hazır filtreden birini önerir veya isteği reddeder. Jev hem talebe uygunluğu hem de yalnızca rapor istendiğini denetler. İki kontrolde de kabul olasılığı ve güven değeri en az 0,85 olmalıdır. Denetim başarısız olursa işlem durur. Sonucu raporun Summary sayfasından kontrol edin. Modelin ürettiği kod çalıştırılmaz.
+
+Her iki sağlayıcıya yazdığınız talebin tamamı ve sabit görev bilgileri, Jev’e ayrıca filtre önerisi gider. Talebe müşteri bilgisi veya sır yazmayın. Komut geçmişi metni saklayabilir. Dosya yolları ve satırlar otomatik gönderilmez. API kullanımı ücretli olabilir. Örnek dosyalarda B05 satırını görmek için ücretsiz ve çevrimdışı karşılığı `--view currency_mismatch` seçeneğidir.
+
+Servis bağlantıları sahte yanıtlarla sınandı. Gerçek API çağrısı doğrulanmadı.
 
 Bu deneysel açık kaynak motor, ticari Çarpan Finance web uygulamasından bağımsızdır. [AGPLv3 lisansı](LICENSE) yalnızca bu depodaki proje için geçerlidir.
